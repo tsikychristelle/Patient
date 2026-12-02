@@ -22,6 +22,7 @@
   <%if(request.getAttribute("error")!=null){ %>
     <p style="color:red;"><%= request.getAttribute("error") %></p>
   <%} %>
+  <a href="<%= request.getContextPath() %>/patient/insert">Ajouter un patient</a>
   <h1>Liste des patients</h1>
   <table border= 1>
   <tr>
@@ -34,10 +35,10 @@
  
   <% for (Patient patient : patients) { %>
   <tr>
-    <td><a href="patient/info?id=<%= patient.getId() %>"><%= patient.getNom() %></a></td>
+    <td><a href="<%= request.getContextPath() %>/patient/info?id=<%= patient.getId() %>"><%= patient.getNom() %></a></td>
     <td><%= patient.getPrenom() %></td>
     <td><%= patient.getDateNaissance() %></td>
-    <td><a href="patient/edit?id=<%= patient.getId() %>">Edit</a> | <a href="patient/delete?id=<%= patient.getId() %>">Delete</a></td>
+    <td><a href="<%= request.getContextPath() %>/patient/edit?id=<%= patient.getId() %>">Edit</a> | <a href="<%= request.getContextPath() %>/patient/delete?id=<%= patient.getId() %>">Delete</a></td>
     </tr>
     <% } %>
   

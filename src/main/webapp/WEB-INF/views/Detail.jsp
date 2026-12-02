@@ -30,7 +30,7 @@
   <body>
     <% if (patient == null || sexe == null) { %>
       <h1><%= esc(String.valueOf(request.getAttribute("error") == null ? "Patient introuvable" : request.getAttribute("error"))) %></h1>
-      <a href="${pageContext.request.contextPath}/">Retour à la liste</a>
+      <a href="<%=request.getContextPath()%>/">Retour à la liste</a>
     <% } else { %>
       <h1>Informations sur le patient</h1>
       <p>Nom: <%= esc(patient.getNom()) %></p>
@@ -40,7 +40,7 @@
       <p>Telephone: <%= esc(patient.getTelephone()) %></p>
       <p>Adresse: <%= esc(patient.getAdresse()) %></p>
       <p>Email: <%= esc(patient.getEmail()) %></p>
-      <a href="${pageContext.request.contextPath}/">Retour à la liste</a>
+      <a href="<%= request.getContextPath()%>/">Retour à la liste</a>
     <% } %>
   </body>
 </html>
