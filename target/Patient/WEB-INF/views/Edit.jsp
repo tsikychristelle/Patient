@@ -26,10 +26,10 @@
   <body>
     <% if (patient == null) { %>
       <h1>Patient introuvable</h1>
-      <a href="${pageContext.request.contextPath}/">Retour à la liste</a>
+      <a href="<%= request.getContextPath() %>/">Retour à la liste</a>
     <% } else { %>
       <h1>Modifier le patient</h1>
-      <form action="${pageContext.request.contextPath}/update" method="POST">
+      <form action="<%= request.getContextPath() %>/patient/update" method="POST">
         <input type="hidden" name="id" value="<%= patient.getId() %>">
 
         <p>

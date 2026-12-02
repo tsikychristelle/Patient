@@ -24,7 +24,7 @@ public class PatientController {
 
         return mv;
     }
-    @Url2(url= "patient/delete", value = "GET")
+    @Url2(url= "/patient/delete", value = "GET")
     public ModelAndView delete(Integer id){
         patientRepository.deleteById(id);
         ModelAndView mv = new ModelAndView();
@@ -85,5 +85,33 @@ public class PatientController {
         mv.setAttribute("sexe", patient.getSexe());
         return mv;
 
+    }
+    @Url2(url = "/patient/insert", value = "GET")
+    public ModelAndView pageInsert(){
+        ModelAndView mv = new ModelAndView();
+        mv.setView("Insert");
+        mv.setAttribute("sexes", sexeRepository.findAll());
+        return mv;
+    }
+    @Url2(url = "/patient/save", value = "POST")
+    public ModelAndView insert(String nom, String prenom, String dateNaissance,
+                               String telephone, String email, String adresse, String sexeId){
+        Patient patient = new Patient();
+        patient.setNom(nom);
+        patient.setPrenom(prenom);
+        patient.setDateNaissance(dateNaissance == null || dateNaissance.isBlank()
+                ? null : LocalDate.parse(dateNaissance));
+        patient.setAdresse(adresse);
+        patient.setEmail(email);
+        patient.setTelephone(telephone);
+        Integer idSexe = sexeId == null || sexeId.isBlank() ? null : Integer.valueOf(sexeId);
+        patient.setSexe(idSexe == null ? null : sexeRepository.findById(idSexe).orElse(null));
+        patientRepository.save(patient);
+
+        ModelAndView mv = new ModelAndView();
+        mv.setView("Patient");
+        mv.setAttribute("patients", patientRepository.findAll());
+        mv.setAttribute("success", "Patient ajouté avec succes!");
+        return mv;
     }
 }
