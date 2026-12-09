@@ -1,4 +1,7 @@
+com/monApp/Controller/PatientQrCodeServlet.class
+com/monApp/Service/PatientQrCodeService.class
 com/monApp/Repository/PatientRepository.class
+com/monApp/Controller/PatientApiController.class
 com/monApp/Entity/Sexe.class
 com/monApp/Controller/PatientController.class
 com/monApp/Controller/SexeController.class

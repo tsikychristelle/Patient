@@ -31,6 +31,16 @@
         <load-on-startup>1</load-on-startup>
     </servlet>
 
+    <servlet>
+        <servlet-name>PatientQrCodeServlet</servlet-name>
+        <servlet-class>com.monApp.Controller.PatientQrCodeServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>PatientQrCodeServlet</servlet-name>
+        <url-pattern>/patient/qr</url-pattern>
+    </servlet-mapping>
+
     <servlet-mapping>
         <servlet-name>FrontControllerServlet</servlet-name>
         <url-pattern>/</url-pattern>
