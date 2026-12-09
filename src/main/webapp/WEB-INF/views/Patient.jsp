@@ -23,6 +23,7 @@
     <p style="color:red;"><%= request.getAttribute("error") %></p>
   <%} %>
   <a href="<%= request.getContextPath() %>/patient/insert">Ajouter un patient</a>
+  <a href="<%= request.getContextPath() %>/patient/genererQrCode">Générer les QR codes pour tous les patients</a>
   <h1>Liste des patients</h1>
   <table border= 1>
   <tr>

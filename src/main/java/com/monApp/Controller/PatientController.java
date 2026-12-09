@@ -1,10 +1,14 @@
 package com.monApp.Controller;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 
+import com.google.zxing.WriterException;
 import com.monApp.Entity.Patient;
 import com.monApp.Repository.PatientRepository;
 import com.monApp.Repository.SexeRepository;
+import com.monApp.Service.PatientQrCodeService;
 
 import annotation.Controller;
 import annotation.Inject;
@@ -16,24 +20,50 @@ public class PatientController {
     PatientRepository patientRepository;
     @Inject
     SexeRepository sexeRepository;
+    private final PatientQrCodeService patientQrCodeService = new PatientQrCodeService();
+
     @Url2(url = "/", value = "GET")
     public ModelAndView getPatients() {
         ModelAndView mv = new ModelAndView();
         mv.setView("Patient");
-        mv.setAttribute("patients", patientRepository.findAll());
-
+        showPatients(mv, null);
         return mv;
     }
+
+    private void showPatients(ModelAndView mv, String successMessage) {
+        List<Patient> patients = patientRepository.findAll();
+        // int failures = ensurePatientQrCodes(patients);
+        mv.setAttribute("patients", patients);
+        // if (failures > 0) {
+        //     mv.setAttribute("error", "Impossible de générer le QR code de " + failures
+        //             + " patient(s). Vérifiez la configuration et les droits d’écriture du répertoire.");
+        // } else if (successMessage != null) {
+        //     mv.setAttribute("success", successMessage);
+        // }
+    }
+
+    private int ensurePatientQrCodes(List<Patient> patients) {
+        int failures = 0;
+        for (Patient patient : patients) {
+            try {
+                patientQrCodeService.ensureQrCode(patient);
+            } catch (IOException | WriterException e) {
+                failures++;
+            }
+        }
+        return failures;
+    }
+
     @Url2(url= "/patient/delete", value = "GET")
     public ModelAndView delete(Integer id){
         patientRepository.deleteById(id);
         ModelAndView mv = new ModelAndView();
         mv.setView("Patient");
-        mv.setAttribute("patients", patientRepository.findAll());
         if(patientRepository.findById(id).isEmpty()){
-            mv.setAttribute("success", "Patient supprimé avec succes!");
+            showPatients(mv, "Patient supprimé avec succes!");
         }
         else{
+            mv.setAttribute("patients", patientRepository.findAll());
             mv.setAttribute("error","erreur lors de la suppression du patient");
         }
         return mv;
@@ -67,8 +97,7 @@ public class PatientController {
         }
         ModelAndView mv = new ModelAndView();
         mv.setView("Patient");
-        mv.setAttribute("patients", patientRepository.findAll());
-        mv.setAttribute("success", "Patient modifié avec succes!");
+        showPatients(mv, "Patient modifié avec succes!");
         return mv;
 
     }
@@ -77,12 +106,21 @@ public class PatientController {
         ModelAndView mv = new ModelAndView();
         mv.setView("Detail");
         Patient patient = id == null ? null : patientRepository.findById(id).orElse(null);
-        if(patient == null || patient.getSexe() == null){
+        if(patient == null){
             mv.setAttribute("error", "Patient introuvable");
             return mv;
         }
         mv.setAttribute("patient", patient);
         mv.setAttribute("sexe", patient.getSexe());
+        // try {
+        //     // patientQrCodeService.ensureQrCode(patient);
+        //     mv.setAttribute("qrCodeAvailable", true);
+        // } catch (IOException | WriterException e) {
+        //     e.printStackTrace();
+        //     mv.setAttribute("qrCodeError", "Impossible de générer le QR code. Vérifiez les droits d’écriture du répertoire.");
+        // }
+
+        mv.setAttribute("qrCodeAvailable", true);
         return mv;
 
     }
@@ -92,6 +130,27 @@ public class PatientController {
         mv.setView("Insert");
         mv.setAttribute("sexes", sexeRepository.findAll());
         return mv;
+    }
+    @Url2(url = "/patient/genererQrCode", value = "GET")
+    public ModelAndView genererQrCode(){
+        List<Patient> patients = patientRepository.findAll();
+        
+        int faillures = ensurePatientQrCodes(patients);
+        if(faillures > 0){
+            ModelAndView mv = new ModelAndView();
+            mv.setView("Patient");
+            mv.setAttribute("patients", patients);
+            mv.setAttribute("error", "Impossible de générer le QR code de " + faillures
+                    + " patient(s). Vérifiez la configuration et les droits d’écriture du répertoire.");
+            return mv;
+        }
+        else{
+            ModelAndView mv = new ModelAndView();
+            mv.setView("Patient");
+            showPatients(mv, "QR codes générés avec succès pour tous les patients.");
+            return mv;
+        }
+        
     }
     @Url2(url = "/patient/save", value = "POST")
     public ModelAndView insert(String nom, String prenom, String dateNaissance,
@@ -110,8 +169,7 @@ public class PatientController {
 
         ModelAndView mv = new ModelAndView();
         mv.setView("Patient");
-        mv.setAttribute("patients", patientRepository.findAll());
-        mv.setAttribute("success", "Patient ajouté avec succes!");
+        showPatients(mv, "Patient ajouté avec succes!");
         return mv;
     }
 }

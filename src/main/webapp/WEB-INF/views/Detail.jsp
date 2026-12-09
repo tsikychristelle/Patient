@@ -28,18 +28,26 @@
     <title>Info sur le patient</title>
   </head>
   <body>
-    <% if (patient == null || sexe == null) { %>
+    <% if (patient == null) { %>
       <h1><%= esc(String.valueOf(request.getAttribute("error") == null ? "Patient introuvable" : request.getAttribute("error"))) %></h1>
       <a href="<%=request.getContextPath()%>/">Retour à la liste</a>
     <% } else { %>
       <h1>Informations sur le patient</h1>
       <p>Nom: <%= esc(patient.getNom()) %></p>
       <p>Prénom: <%= esc(patient.getPrenom()) %></p>
-      <p>Sexe: <%= esc(sexe.getLibelle()) %></p>
+      <p>Sexe: <%= sexe == null ? "" : esc(sexe.getLibelle()) %></p>
       <p>Date de naissance: <%= patient.getDateNaissance() == null ? "" : patient.getDateNaissance().toString() %></p>
       <p>Telephone: <%= esc(patient.getTelephone()) %></p>
       <p>Adresse: <%= esc(patient.getAdresse()) %></p>
       <p>Email: <%= esc(patient.getEmail()) %></p>
+      <% if (Boolean.TRUE.equals(request.getAttribute("qrCodeAvailable"))) { %>
+        <h2>QR code du patient</h2>
+        <img src="<%= request.getContextPath() %>/patient/qr?id=<%= patient.getId() %>"
+             alt="QR code de <%= esc(patient.getPrenom() + " " + patient.getNom()) %>"
+             width="300" height="300">
+      <% } else if (request.getAttribute("qrCodeError") != null) { %>
+        <p style="color:red;"><%= esc(String.valueOf(request.getAttribute("qrCodeError"))) %></p>
+      <% } %>
       <a href="<%= request.getContextPath()%>/">Retour à la liste</a>
     <% } %>
   </body>
